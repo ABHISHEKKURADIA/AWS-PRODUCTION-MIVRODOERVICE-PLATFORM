@@ -1,0 +1,10 @@
+terraform.exe
+*.env
+.env.*
+.aws/
+*.pem
+*.key
+*.tfState
+*.tfstate.*
+*.zip
+*.exe
