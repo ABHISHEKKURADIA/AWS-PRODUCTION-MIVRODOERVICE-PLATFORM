@@ -10,33 +10,35 @@ terraform {
 }
 
 provider "aws" {
-  region = "ap-south-1"
+  region = var.aws_region
 }
 
 resource "aws_vpc" "customVPC" {
-  cidr_block = "10.0.0.0/16"
+  cidr_block = var.vpc_cidr
+  enable_dns_hostnames = true
+  enable_dns_support = true
   tags = {
     Name = "customVPC"
   }
 }
 
-resource "aws_subnet" "publicSubnet" {
+resource "aws_subnet" "publicSubnetA" {
   vpc_id                  = aws_vpc.customVPC.id
-  cidr_block              = "10.0.0.0/24"
-  availability_zone       = "ap-south-1a"
+  cidr_block              = var.publicSubnetCIDR[0]
+  availability_zone       = var.azs[0]
   map_public_ip_on_launch = true
   tags = {
-    Name = "publicSubnet"
+    Name = "publicSubnetA"
   }
 }
 
-resource "aws_subnet" "privateSubnet" {
+resource "aws_subnet" "privateSubnetA" {
   vpc_id                  = aws_vpc.customVPC.id
-  cidr_block              = "10.0.1.0/24"
-  availability_zone       = "ap-south-1b"
+  cidr_block              = var.privateSubnetCIDR[0]
+  availability_zone       = var.azs[0]
   map_public_ip_on_launch = false
   tags = {
-    Name = "privateSubnet"
+    Name = "privateSubnetA"
   }
 }
 
@@ -60,7 +62,7 @@ resource "aws_route_table" "myRT" {
 }
 
 resource "aws_route_table_association" "example" {
-  subnet_id      = aws_subnet.publicSubnet.id
+  subnet_id      = aws_subnet.publicSubnetA.id
   route_table_id = aws_route_table.myRT.id
 }
 
@@ -73,37 +75,37 @@ resource "aws_route_table" "privateRT" {
 }
 
 resource "aws_route_table_association" "privateAssociation" {
-  subnet_id      = aws_subnet.privateSubnet.id
+  subnet_id      = aws_subnet.privateSubnetA.id
   route_table_id = aws_route_table.privateRT.id
 }
 
 
-resource "aws_subnet" "publicSubnetA" {
-  vpc_id = aws_vpc.customVPC.id
-  cidr_block = "10.0.3.0/24"
-  availability_zone       = "ap-south-1b"
+resource "aws_subnet" "publicSubnetB" {
+  vpc_id                  = aws_vpc.customVPC.id
+  cidr_block              = var.publicSubnetCIDR[1]
+  availability_zone       = var.azs[1]
   map_public_ip_on_launch = true
   tags = {
-    Name="publicSubnetA"
+    Name = "publicSubnetB"
   }
 }
 
-resource "aws_subnet" "privateSubnetA" {
-  vpc_id = aws_vpc.customVPC.id
-  cidr_block = "10.0.2.0/24"
-  availability_zone = "ap-south-1a"
+resource "aws_subnet" "privateSubnetB" {
+  vpc_id                  = aws_vpc.customVPC.id
+  cidr_block              = var.privateSubnetCIDR[1]
+  availability_zone       = var.azs[1]
   map_public_ip_on_launch = false
   tags = {
-    Name="privateSubnetA"
+    Name = "privateSubnetB"
   }
 }
 
-resource "aws_route_table_association" "publicSubnetA" {
-  subnet_id = aws_subnet.publicSubnetA.id
+resource "aws_route_table_association" "publicSubnetB" {
+  subnet_id      = aws_subnet.publicSubnetB.id
   route_table_id = aws_route_table.myRT.id
 }
 
-resource "aws_route_table_association" "privateSubnetA" {
-  subnet_id = aws_subnet.privateSubnetA.id
+resource "aws_route_table_association" "privateSubnetB" {
+  subnet_id      = aws_subnet.privateSubnetB.id
   route_table_id = aws_route_table.privateRT.id
 }
